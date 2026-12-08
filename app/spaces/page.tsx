@@ -1,8 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Sparkles, GraduationCap, Users2, BookOpen, Globe2 } from 'lucide-react';
+import { ArrowUpRight, Sparkles, GraduationCap, Users2, BookOpen, Globe2, type LucideIcon } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Other Spaces & Initiatives | Chamber.MU Advocates',
@@ -15,7 +14,7 @@ interface SpaceItem {
   tag: string;
   logo?: string;
   logoAlt?: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: LucideIcon;
   desc: string;
   highlights: string[];
   link?: string;
@@ -26,6 +25,8 @@ const SPACES: SpaceItem[] = [
   {
     title: 'The Lingering Shadows Initiative',
     tag: 'Flagship Community Initiative',
+    logo: '/logos/lsi.svg',
+    logoAlt: 'The Lingering Shadows Initiative Official Emblem',
     icon: Globe2,
     desc: 'A program to amplify the voices of disenfranchised and marginalised social groups through litigation within courtrooms and through reporting, advocacy, art, storytelling, theatre, and films outside the courtrooms.',
     highlights: [
@@ -33,8 +34,8 @@ const SPACES: SpaceItem[] = [
       'Ground reporting & storytelling on statelessness and displacement',
       'Art exhibitions, theatre productions & cultural explorations',
     ],
-    link: 'https://www.linkedin.com/company/the-lingering-shadows-initiative/',
-    actionText: 'Explore LSI Initiative',
+    link: 'https://lingeringshadowsinitiative.org/',
+    actionText: 'Visit LSI Website',
   },
   {
     title: 'The Young Lawyers Network',
@@ -115,61 +116,69 @@ export default function SpacesPage() {
       {/* Initiatives Grid */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 md:auto-rows-fr gap-8 lg:gap-10">
             {SPACES.map((space, idx) => {
               const Icon = space.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white border border-[#E7DFD5] p-8 sm:p-10 rounded-sm shadow-sm flex flex-col justify-between space-y-6"
+                  className="h-full bg-white border border-[#E7DFD5] hover:border-neutral-900 rounded-sm shadow-sm overflow-hidden flex flex-col justify-between transition-colors duration-300 group"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      {space.logo ? (
-                        <div className="relative h-12 w-36 bg-[#FBF5EC] border border-[#E7DFD5] rounded-sm p-1.5 flex items-center justify-center overflow-hidden">
+                  <div className="flex-1 flex flex-col">
+                    {/* Brand / Emblem Header */}
+                    <div className="bg-[#FAF4EB] border-b border-[#EDE4D8] p-6 sm:p-8 min-h-[152px] flex flex-col sm:flex-row sm:items-center gap-6">
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-white border border-[#E2D8CA] rounded-sm shadow-sm flex items-center justify-center overflow-hidden p-3">
+                        {space.logo ? (
                           <Image
                             src={space.logo}
                             alt={space.logoAlt || space.title}
                             fill
-                            className="object-contain p-1"
+                            sizes="112px"
+                            className="object-contain p-2.5 group-hover:scale-105 transition-transform duration-500"
                           />
-                        </div>
-                      ) : (
-                        Icon && (
-                          <div className="p-3 bg-[#FBF5EC] rounded-md text-[#94753D]">
-                            <Icon className="w-6 h-6" />
-                          </div>
-                        )
-                      )}
-                      <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-500 bg-[#FEF9F3] px-2.5 py-1 rounded border border-[#E7DFD5]">
-                        {space.tag}
-                      </span>
+                        ) : (
+                          Icon && (
+                            <Icon
+                              className="w-12 h-12 sm:w-14 sm:h-14 text-[#94753D] group-hover:scale-105 transition-transform duration-500"
+                              strokeWidth={1.35}
+                            />
+                          )
+                        )}
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <span className="inline-block text-[11px] font-mono uppercase tracking-widest text-[#94753D] bg-white px-3 py-1 rounded-sm border border-[#E7DFD5]">
+                          {space.tag}
+                        </span>
+                        <h2 className="text-2xl sm:text-[26px] font-light font-serif text-[#0B0B0C] leading-snug">
+                          {space.title}
+                        </h2>
+                      </div>
                     </div>
 
-                    <h2 className="text-2xl font-light font-serif text-[#0B0B0C] pt-2">
-                      {space.title}
-                    </h2>
+                    {/* Description & Key Pillars */}
+                    <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-5">
+                      <p className="text-xs sm:text-sm font-light text-neutral-700 leading-relaxed">
+                        {space.desc}
+                      </p>
 
-                    <p className="text-xs sm:text-sm font-light text-neutral-700 leading-relaxed">
-                      {space.desc}
-                    </p>
-
-                    <div className="pt-2">
-                      <h4 className="text-[11px] uppercase tracking-wider font-semibold text-neutral-900 mb-2">
-                        Key Pillars:
-                      </h4>
-                      <ul className="space-y-1.5 text-xs font-light text-neutral-600">
-                        {space.highlights.map((h, i) => (
-                          <li key={i} className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#A88B58]" />
-                            <span>{h}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="pt-1">
+                        <h4 className="text-[11px] uppercase tracking-wider font-semibold text-neutral-900 mb-2.5">
+                          Key Pillars
+                        </h4>
+                        <ul className="space-y-2 text-xs font-light text-neutral-600">
+                          {space.highlights.map((h, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#A88B58] shrink-0 mt-1.5" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-[#F2ECE3]">
+                  <div className="px-6 sm:px-8 py-4 bg-[#FBF5EC] border-t border-[#F0E8DD] flex items-center justify-between">
                     {space.link ? (
                       <a
                         href={space.link}
@@ -181,7 +190,7 @@ export default function SpacesPage() {
                         <ArrowUpRight className="w-4 h-4 text-[#A88B58]" />
                       </a>
                     ) : (
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
                         Chamber.MU Ecosystem
                       </span>
                     )}

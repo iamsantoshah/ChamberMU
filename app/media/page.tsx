@@ -1,9 +1,23 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExternalLink, Calendar, Newspaper, BookOpen, Scale, ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 
-const MEDIA_ITEMS = [
+interface MediaItem {
+  category: 'litigation' | 'articles' | 'press';
+  year: string;
+  title: string;
+  outlet: string;
+  description: string;
+  url: string;
+  image: string;
+  imageFit?: 'cover' | 'contain';
+  tag: string;
+  actionLabel?: string;
+}
+
+const MEDIA_ITEMS: MediaItem[] = [
   {
     category: 'litigation',
     year: '2026',
@@ -11,8 +25,10 @@ const MEDIA_ITEMS = [
     outlet: 'University of Nottingham',
     description:
       'Ujjaini Chatterji awarded the "Your Nottingham Alumni Award" for her contribution as an advocate and international human rights lawyer supporting displaced, refugee, and stateless communities.',
-    url: 'https://clpr.org.in/blog/meet-our-new-constitution-defender-fellows/',
+    url: 'https://youtu.be/fYqlmnJffnc',
+    image: '/images/media/nottingham-alumni-award.jpg',
     tag: 'Award & Recognition',
+    actionLabel: 'Watch Video',
   },
   {
     category: 'press',
@@ -22,6 +38,7 @@ const MEDIA_ITEMS = [
     description:
       'Chambers advocates quoted on the legal struggle and constitutional guarantees securing schooling and education for displaced Rohingya children in India.',
     url: 'https://www.theguardian.com/global-development/2024/nov/26/education-rohingya-refugee-children-india-schools',
+    image: '/images/media/guardian-rohingya-schools.jpg',
     tag: 'Global Press',
   },
   {
@@ -32,6 +49,8 @@ const MEDIA_ITEMS = [
     description:
       'Fellowship focus on litigating strategic constitutional challenges concerning rights of stateless persons, asylum seekers, and bonded labourers across India.',
     url: 'https://clpr.org.in/blog/meet-our-new-constitution-defender-fellows/',
+    image: '/images/media/clpr-constitution-defenders.jpg',
+    imageFit: 'contain',
     tag: 'Fellowship',
   },
   {
@@ -42,6 +61,7 @@ const MEDIA_ITEMS = [
     description:
       'Academic and constitutional analysis on colonial-era sedition statutes, free speech jurisprudence, and procedural overreach in India.',
     url: 'https://ohrh.law.ox.ac.uk/the-offence-of-sedition-in-india-and-its-future/',
+    image: '/images/media/oxhrh-sedition.jpg',
     tag: 'Academic Analysis',
   },
   {
@@ -52,6 +72,7 @@ const MEDIA_ITEMS = [
     description:
       'Legal commentary and reporting on prolonged holding and human rights violations inside administrative detention facilities.',
     url: 'https://www.voanews.com/a/rohingya-detainees-protest-abominable-conditions-in-indian-camp/7784341.html',
+    image: '/images/media/voa-rohingya-detainees.jpg',
     tag: 'Human Rights Report',
   },
   {
@@ -62,6 +83,7 @@ const MEDIA_ITEMS = [
     description:
       'Delhi High Court orders high-level joint inspection of detention facilities over lack of medical care and basic human amenities following Chambers petitions.',
     url: 'https://theprint.in/india/delhi-hc-directs-joint-inspection-of-rohingya-detention-centre-over-alleged-lack-of-facilities/1366548/?amp',
+    image: '/images/media/theprint-delhi-hc.jpg',
     tag: 'Judicial Order',
   },
   {
@@ -72,6 +94,7 @@ const MEDIA_ITEMS = [
     description:
       'Detailed legal investigative report covering the litigation of Sabera Khatoon in the Supreme Court, establishing healthcare rights in detention.',
     url: 'https://article-14.com/post/inside-the-legal-battle-to-ensure-health-freedom-of-a-rohingya-woman-in-illegal-detention--653b27dfd0f07',
+    image: '/images/media/article14-sabera-khatoon.png',
     tag: 'Investigative Legal',
   },
   {
@@ -82,6 +105,8 @@ const MEDIA_ITEMS = [
     description:
       'Mayurapriyan Thangavel representing Member of Parliament P. Sandosh Kumar challenging the constitutional validity and secular guarantees against CAA 2019 and 2024 Rules.',
     url: 'https://clpr.org.in/litigation/p-sandosh-kumar-ors-v-union-of-india/',
+    image: '/images/media/clpr-caa-challenge.jpg',
+    imageFit: 'contain',
     tag: 'Supreme Court Litigation',
   },
   {
@@ -92,6 +117,7 @@ const MEDIA_ITEMS = [
     description:
       'Quoting Chambers practitioners on the devastating procedural traps affecting over 1.9 million people facing statelessness in Assam.',
     url: 'https://scroll.in/article/1089947/assams-nowhere-people-given-24-hours-to-leave-india-tossed-back-and-forth-across-bangladesh-order',
+    image: '/images/media/scroll-assam-statelessness.jpg',
     tag: 'Statelessness & Tribunals',
   },
   {
@@ -102,6 +128,7 @@ const MEDIA_ITEMS = [
     description:
       'Regular legal commentary on feminist jurisprudence, civil liberties, prisoner rights, and institutional accountability before the courts.',
     url: 'https://theleaflet.in/author/ujjaini-chatterji',
+    image: '/images/media/theleaflet-columns.jpg',
     tag: 'Regular Column',
   },
   {
@@ -112,6 +139,7 @@ const MEDIA_ITEMS = [
     description:
       'Reporting on gender-based vulnerabilities, human trafficking, and the legal battle to protect refugee women from custodial disappearances.',
     url: 'https://pulitzercenter.org/stories/false-promises-lost-lives-rohingya-womens-journeys-refugees',
+    image: '/images/media/pulitzer-rohingya-women.webp',
     tag: 'Investigative Grant',
   },
   {
@@ -122,6 +150,8 @@ const MEDIA_ITEMS = [
     description:
       'Emergency trial court and Bombay High Court representation securing the prompt release of over 200 peaceful environmental demonstrators in Mumbai.',
     url: 'https://www.hindustantimes.com/mumbai-news/overnight-drama-at-aarey-colony-in-mumbai-ends-in-arrests/story-YiADOgfDv6unKcMlouEaDP.html',
+    image: '/images/media/ht-aarey-protesters.jpg',
+    imageFit: 'contain',
     tag: 'Environmental & Liberty',
   },
 ];
@@ -205,31 +235,51 @@ export default function MediaPage() {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-8 bg-white border border-[#E7DFD5] hover:border-neutral-900 rounded-sm flex flex-col justify-between group shadow-sm transition-all duration-300"
+                className="bg-white border border-[#E7DFD5] hover:border-neutral-900 rounded-sm overflow-hidden flex flex-col justify-between group shadow-sm transition-all duration-300"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-medium text-[#94753D] bg-[#FBF5EC] px-2 py-0.5 rounded border border-[#EDE4D8]">
-                      {item.year}
-                    </span>
-                    <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-medium">
-                      {item.outlet}
-                    </span>
+                <div>
+                  <div
+                    className={`relative aspect-[16/9] w-full border-b border-[#EDE4D8] overflow-hidden ${
+                      item.imageFit === 'contain' ? 'bg-white' : 'bg-[#FBF5EC]'
+                    }`}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
+                      className={
+                        item.imageFit === 'contain'
+                          ? 'object-contain p-3 group-hover:scale-105 transition-transform duration-500'
+                          : 'object-cover object-top group-hover:scale-105 transition-transform duration-500'
+                      }
+                    />
                   </div>
 
-                  <h3 className="text-lg font-medium text-[#0B0B0C] group-hover:text-[#94753D] transition-colors leading-snug">
-                    {item.title}
-                  </h3>
+                  <div className="p-6 sm:p-8 space-y-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-mono font-medium text-[#94753D] bg-[#FBF5EC] px-2 py-0.5 rounded border border-[#EDE4D8] shrink-0">
+                        {item.year}
+                      </span>
+                      <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-medium text-right">
+                        {item.outlet}
+                      </span>
+                    </div>
 
-                  <p className="text-xs sm:text-sm font-light text-neutral-600 leading-relaxed">
-                    {item.description}
-                  </p>
+                    <h3 className="text-lg font-medium text-[#0B0B0C] group-hover:text-[#94753D] transition-colors leading-snug">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm font-light text-neutral-600 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="pt-6 mt-6 border-t border-[#F2ECE3] flex items-center justify-between text-xs font-medium text-neutral-500 group-hover:text-black">
+                <div className="px-6 sm:px-8 pb-6 pt-5 border-t border-[#F2ECE3] flex items-center justify-between text-xs font-medium text-neutral-500 group-hover:text-black">
                   <span className="text-[11px] uppercase tracking-wider text-[#A88B58]">{item.tag}</span>
                   <div className="flex items-center gap-1">
-                    <span>Read Article</span>
+                    <span>{item.actionLabel ?? 'Read Article'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </div>
